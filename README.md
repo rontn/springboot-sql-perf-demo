@@ -68,7 +68,22 @@ same warm-up and sample count, the endpoint order is shuffled between blocks, an
 visited as with/without/without/with so that JIT warm-up does not favour the last cell. It stops if the
 two endpoints return different results. Add `--concurrency 8` to measure under parallel load.
 
-No results are published here yet: run it on your own machine.
+Results from 2026-12-22 on a local PostgreSQL with 50,000 orders and 150,000 order lines, page size 50,
+200 samples per row. The matrix was run twice; each cell shows run 1 / run 2.
+
+| Endpoint | Indexes | SQL statements | Median ms | p95 ms |
+|---|---|---|---|---|
+| slow | no | 393 | 358.7 / 359.2 | 421.5 / 388.0 |
+| optimized | no | 3 | 48.6 / 44.0 | 61.9 / 64.4 |
+| slow | yes | 393 | 81.0 / 82.5 | 107.3 / 107.0 |
+| optimized | yes | 3 | 32.8 / 32.5 | 39.8 / 38.2 |
+
+Another local app was running background scans on the same machine during the measurement, so minor
+noise is possible. To reproduce:
+
+```bash
+docker compose up -d --build --wait && python scripts/benchmark.py --matrix
+```
 
 Numbers from a laptop show the relative effect only. The app and database share a host, so network
 round trips cost almost nothing; with a remote database, each extra statement costs more.
