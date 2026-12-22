@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5432}/orderperf}
+    username: ${DB_USER:orderperf}
+    # Default is for the throwaway local container only; override through the environment.
+    password: ${DB_PASSWORD:local-dev-only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    placeholders:
+      order_count: ${SEED_ORDERS:50000}
+
+server:
+  port: ${APP_PORT:8080}
